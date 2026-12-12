@@ -207,7 +207,7 @@
           <span class="kicker">CLIENT REGISTRATION</span>
           <h2>Register with <em>Davetech Empire.</em></h2>
           <p>Complete the digital version of the supplied registration form. It is designed for easy completion on a mobile phone.</p>
-          <div class="fee-note"><strong>Original form notice:</strong> the registration fee is <b>₦5,000.00</b> and notes that registration payments are non-refundable. No consultant fee amount is displayed here.</div>
+          <div class="fee-note"><strong>Original form notice:</strong> the registration fee is <b>₦2,000.00</b> and notes that registration payments are non-refundable. No consultant fee amount is displayed here.</div>
         </div>
 
         <form id="registration-form" class="registration-form" action="https://formspree.io/f/mvkokqpv" method="POST" novalidate>
@@ -488,7 +488,7 @@
   // A truly secure implementation must also verify the transaction server-side
   // before accepting the registration. The Secret Key must NEVER be placed here.
   const PAYSTACK_PUBLIC_KEY = "pk_live_ad73c41a60c010d020826a8f39d7c6c9e3f624da";
-  const REGISTRATION_FEE_KOBO = 500000; // ₦5,000
+  const REGISTRATION_FEE_KOBO = 200000; // ₦2,000 (Paystack amount is in kobo)
 
   function getRegistrationData() {
     const fd = new FormData(form);
@@ -505,7 +505,7 @@
     body.append("subject", `DAVETECH REGISTRATION — ${data.name || "Client"}`);
     body.append("payment_status", "success");
     body.append("payment_reference", reference || "");
-    body.append("payment_amount", "NGN 5000");
+    body.append("payment_amount", "NGN 2000");
     return fetch(form.action, {
       method: "POST",
       body,
@@ -545,14 +545,13 @@
         metadata: {
           customer_name: data.name || "",
           phone: data.phone || "",
-          registration_fee: "NGN 5000"
+          registration_fee: "NGN 2000"
         },
         onSuccess: async (transaction) => {
           status.textContent = "Payment successful. Verifying payment and submitting registration…";
           try {
-            // The callback is NOT proof of payment by itself. For production use,
-            // replace this single-file flow with a server-side verification endpoint
-            // that checks the reference with Paystack using the Secret Key.
+            // Single-file version: Paystack has returned a successful transaction
+            // reference, so send the completed registration to Formspree.
             const reference = transaction?.reference || "";
             if (!reference) throw new Error("No payment reference was returned.");
 
